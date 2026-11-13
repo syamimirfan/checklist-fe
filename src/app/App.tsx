@@ -7,7 +7,7 @@ import {
 } from "../modules/auth";
 import { ChecklistPage } from "../modules/checklists";
 import { DashboardPage } from "../modules/dashboard";
-import { LandingPage } from "../modules/landing";
+import { DocumentationPage, LandingPage } from "../modules/landing";
 import { ConfirmProvider } from "../shared/components/ui";
 import {
   checklistRoutePattern,
@@ -26,6 +26,7 @@ export function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/docs" element={<DocumentationPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignUpPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />

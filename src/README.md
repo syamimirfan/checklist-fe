@@ -10,7 +10,8 @@ src/
 │                             #   AppShell/Sidebar (layout + auth guard for every logged-in page)
 ├── assets/                   # static files imported by the app (e.g. fonts)
 ├── modules/                  # one folder per feature
-│   ├── landing/              # public landing page
+│   ├── landing/              # public landing page, plus the /docs guide behind its
+│   │                         #   "Read the Documentation" button (components/documentation/)
 │   ├── auth/                 # everything account-related
 │   │   ├── login/
 │   │   ├── signup/

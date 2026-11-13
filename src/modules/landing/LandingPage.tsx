@@ -58,7 +58,7 @@ export function LandingPage() {
             {hero.description}
           </p>
           <div className="mt-8 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row sm:gap-4">
-            <Link to="/signup" className="w-full sm:w-auto">
+            <Link to="/docs" className="w-full sm:w-auto">
               <Button size="lg" className={`w-full sm:w-auto ${cursorPointer}`}>
                 {hero.ctaLabel}
               </Button>

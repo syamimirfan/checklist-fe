@@ -36,7 +36,7 @@ export function toLandingHero(dto: LandingHeroDto): LandingHero {
 }
 
 /** A colour the theme doesn't know (the backend added one first) falls back to the brand colour instead of crashing the page. */
-function toTone(value: string): ToneName {
+export function toTone(value: string): ToneName {
   return (toneNames as string[]).includes(value)
     ? (value as ToneName)
     : primaryTone;

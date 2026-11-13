@@ -24,6 +24,35 @@ TypeScript flags that bite: `verbatimModuleSyntax` (type-only imports must use `
 - **Strings, constants, and types are split out of components.** A component `Foo.tsx` has its copy/constants in `constants/foo.const.ts` and its types in `models/foo.model.ts` (e.g. `LoginPage.tsx` imports every label from `login/constants/login.const.ts`). Follow this when adding UI instead of inlining text.
 - **Typed Redux hooks**: use `useAppDispatch` / `useAppSelector` from `src/app/hooks.ts`, not the raw react-redux hooks.
 
+### Creating a new page or component — copy the `documentation` folder
+
+A new page (or a component with its own pieces) gets **one self-contained folder** inside its module's `components/`, named after the feature. The reference is `src/modules/landing/components/documentation/`:
+
+```
+modules/landing/components/documentation/
+├── DocumentationPage.tsx             # the page: reads copy from constants/, calls hooks/, renders sections
+├── DocumentationSection.tsx          # a piece only this page uses (one component per file)
+├── constants/
+│   └── documentation.const.ts        # ALL copy, labels and the endpoint path (plus any built-in data a page falls back to); no text is inlined in JSX
+├── hooks/
+│   ├── useActiveSection.ts           # state/effect logic pulled out of the component, one hook per file
+│   ├── useDocumentation.ts           # loads the topics from the backend (only when the page is bound to it)
+│   └── useScrollOnArrival.ts
+├── models/
+│   └── documentation.model.ts        # the ONE model file: data shapes (DocSection, DocPoint), the components' props (DocumentationSectionProps) and, when bound, the wire twins (DocSectionDto, ...)
+├── services/                         # only when bound to the backend: calls `http`, maps, returns the UI model
+│   └── documentation.service.ts
+└── utils/                            # only when bound to the backend: the one place wire shapes become UI shapes
+    └── documentationMapper.ts
+```
+
+- **Name and place it**: lowercase feature name, in `modules/<module>/components/<feature>/`. Only create the sub-folders it needs (a page with no hooks has no `hooks/`; a page with no backend call has no `services/` or `utils/`).
+- **Split by kind, not by size**: copy and constants → `constants/<feature>.const.ts`; types → **one** `models/<feature>.model.ts` per feature folder, holding the data shapes, every component's props type and the wire types (don't make a model file per component); anything with `useState`/`useEffect` beyond trivial UI state → `hooks/useX.ts`; backend calls → `services/`, wire-to-UI conversion → `utils/`. The component files stay presentational.
+- **Imports**: the page and its components reach their folders with `./constants/…`, `./hooks/…`, `./models/…`; a file inside a sub-folder reaches a sibling folder with `../` (e.g. `constants/documentation.const.ts` imports its type from `../models/documentation.model`). Count the `../` to `src/shared/` carefully, since each folder level adds one (the page file reaches it with `../../../../shared/…`, the files in `models/` with `../../../../../shared/…`). Cross-module access still goes through the module's `index.ts` only.
+- **Wire it up**: export the page from the module's `index.ts` and add its `<Route>` in `src/app/App.tsx` (a logged-in page goes under `<AppShell>`; see below). Run `npx tsc`, then open it in the dev server in light *and* dark mode and at phone width.
+- **Reuse**: used by one flow → keep it in the folder; two or more flows in a module → the module's `shared/`; two or more modules → `src/shared/` (its `components/ui` uses the same `constants/` + `models/` split, just flat).
+- Modules that existed before this layout (`checklists`, `dashboard`, `auth`) keep their flat `components/` with module-level `constants/` and `models/`. Don't reorganise them as a side effect of other work; use the folder layout for **new** pages and components.
+
 ### Auth is a mock
 
 `modules/auth/shared/authApi.ts` simulates latency and validates against `data/dummyData.ts` — there is no backend. Its function signatures are the contract; swap the bodies for real HTTP calls and the rest of the app (thunks in `authSlice.ts`, pages) should not change. Demo login: `demo@checklist.app` / `password123`. Sign-ups are pushed into the in-memory `dummyUsers` array and vanish on reload.
@@ -47,6 +76,8 @@ Everything else is still mock; the whole landing page (header, hero, features, t
 **Error wording comes with the error, not with the page.** The BE puts its message for each failure in the error response itself (`{ error: { code, message, fields } }` — e.g. 405 "That action isn't supported here.", 406, 401, 403), and `http` turns that into `ApiError.message`, which is what the toast shows. The landing response does *not* carry an error map (it briefly did; it was removed). The one gap: Django answers an unknown URL (404) and an unhandled crash (500) with its own HTML page, which has no body to read, so those get the built-in status text in `shared/api/constants/api.const.ts` ("Not Found", "Internal Server Error") rather than the BE's friendlier wording.
 
 Adding a field: add it to the DTO and the UI model, map it in `landingPageMapper.ts`, add its fallback to `defaultLandingContent`, then read it in the page.
+
+**The documentation page (`/docs`).** The hero button (`hero.ctaLabel`, "Read the Documentation") links to `/docs`, which renders `DocumentationPage.tsx`. Everything for it lives in one folder, `landing/components/documentation/` (the layout every new page follows; see *Creating a new page or component*): a sticky table of contents (highlighted by `hooks/useActiveSection.ts`; `useScrollOnArrival` handles top-of-page / `#hash` on arrival) beside one `DocumentationSection` card per topic. The **topics** come from the backend's `GET /api/documentation/` (not `/api/landing/`), bound with the same seven steps as the landing page, all inside that one folder: `documentationEndpoint` in `constants/documentation.const.ts` → wire types `DocumentationDto` / `DocSectionDto` / `DocPointDto` in `models/documentation.model.ts` → `utils/documentationMapper.ts` → `services/documentation.service.ts` (`fetchDocumentation()`, one shared in-flight request) → `hooks/useDocumentation.ts` → `DocumentationPage.tsx`. The page chrome (badge, title, description, call to action) is still static copy in the constants file; the response is only `{ sections: [...] }`. Mapping notes: the BE `slug` becomes `DocSection.id` (it is the anchor, `/docs#roles`, and the table-of-contents key); `steps` is a plain list of strings (the number is the position) and `points` a list of `{ title, description }`, and both arrive as `[]` when a section has none, which the mapper turns into `undefined` because the card draws the "Steps" heading for any non-undefined list; `icon` is checked against `docIconNames` (unknown → `fallbackDocIcon`) and `tone` with the landing mapper's `toTone` (unknown → brand colour). **No built-in copy:** the topics exist only in the backend, so there is no fallback list. Where the topics go, the page shows `documentationLoading` while the request runs, the error's own message in an `Alert` if it fails (the same text the toast shows), and `documentationEmpty` when the BE has no published sections (it answers `{ "sections": [] }` before `seed_documentation` runs); the header, hero and call to action are always there. That has two knock-ons, both handled in the hooks: `useScrollOnArrival(ready)` waits for `ready` (`status !== "loading"`) before jumping to `/docs#roles`, because the anchor doesn't exist until the topics have rendered, and `useActiveSection` lights the first topic once the list arrives. The text itself (roles, deletion, item due dates) is edited in the BE's admin (**Doc sections**, with its steps and points as inline rows) with no deploy, so keep it in step with `roleDescriptions` in `checklistPage.const.ts`. Note the link is fixed but the button's *label* comes from the backend.
 
 **Showing the backend's error messages (toasts).** Every failed call should end in `const handleApiError = useApiErrorHandler()` (`app/hooks.ts`) → `catch (e) { handleApiError(e); }`. Don't write a per-feature error banner for API failures.
 - `shared/api/getApiErrorMessages.ts` is the pure part: an `ApiError` with `fields` gives one message per field, prefixed with its name (`"Email: Enter a valid email address."` — DRF's own messages carry no context; `non_field_errors` gets no prefix; repeats dropped); otherwise the BE's `message`; a plain `Error` / RTK `SerializedError` gives its `message`; anything else the generic one. A response with no usable body (a proxy's or Django's HTML page) already gets its text from `statusMessages` in `shared/api/constants/api.const.ts`.
