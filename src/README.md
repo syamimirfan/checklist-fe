@@ -10,8 +10,9 @@ src/
 │                             #   AppShell/Sidebar (layout + auth guard for every logged-in page)
 ├── assets/                   # static files imported by the app (e.g. fonts)
 ├── modules/                  # one folder per feature
-│   ├── landing/              # public landing page, plus the /docs guide behind its
-│   │                         #   "Read the Documentation" button (components/documentation/)
+│   ├── landing/              # public landing page, plus the public reading pages: the /docs guide
+│   │                         #   behind its "Read the Documentation" button (components/documentation/),
+│   │                         #   /terms and /privacy (components/legal/), /help (components/help/)
 │   ├── auth/                 # everything account-related
 │   │   ├── login/
 │   │   ├── signup/
@@ -33,7 +34,7 @@ src/
     │                         #   Avatar, Icon, Modal, TagChip
     ├── components/layout/    # Header, Footer (public page chrome); Copyright (one-line
     │                         #   notice for auth pages and the logged-in app)
-    ├── constants/            # routes (path builders for the logged-in app)
+    ├── constants/            # routes (path builders for the logged-in app, plus publicRoutes)
     ├── hooks/                # useTheme (light/dark state)
     ├── styles/               # theme.ts + index.css (Tailwind tokens)
     └── utils/                # small pure helpers (initialsOf)

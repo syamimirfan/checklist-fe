@@ -23,6 +23,7 @@ import {
   roundedControlClasses,
   text,
 } from "../../../../shared/styles/theme";
+import { publicRoutes } from "../../../../shared/constants/routes";
 import { isLoadingStatus } from "../../shared/constants/auth.const";
 import type { FieldErrors } from "./models/signUp.model";
 import {
@@ -196,14 +197,23 @@ export function SignUpPage() {
         <Checkbox
           label={
             <>
+              {/* In a new tab, so reading them doesn't empty the half-filled form. */}
               {signUpTermsPrefix}{" "}
-              <a href="#" className={`underline ${linkClasses}`}>
+              <Link
+                to={publicRoutes.terms}
+                target="_blank"
+                className={`underline ${linkClasses}`}
+              >
                 {signUpTermsOfServiceLink}
-              </a>{" "}
+              </Link>{" "}
               {signUpTermsAnd}{" "}
-              <a href="#" className={`underline ${linkClasses}`}>
+              <Link
+                to={publicRoutes.privacy}
+                target="_blank"
+                className={`underline ${linkClasses}`}
+              >
                 {signUpPrivacyPolicyLink}
-              </a>
+              </Link>
               .
             </>
           }

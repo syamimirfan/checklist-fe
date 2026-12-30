@@ -8,10 +8,17 @@ import {
 } from "../modules/auth";
 import { ChecklistPage } from "../modules/checklists";
 import { DashboardPage } from "../modules/dashboard";
-import { DocumentationPage, LandingPage } from "../modules/landing";
+import {
+  DocumentationPage,
+  HelpPage,
+  LandingPage,
+  PrivacyPage,
+  TermsPage,
+} from "../modules/landing";
 import { ConfirmProvider } from "../shared/components/ui";
 import {
   checklistRoutePattern,
+  publicRoutes,
   routes,
   workspaceRoutePattern,
 } from "../shared/constants/routes";
@@ -28,6 +35,9 @@ export function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/docs" element={<DocumentationPage />} />
+          <Route path={publicRoutes.terms} element={<TermsPage />} />
+          <Route path={publicRoutes.privacy} element={<PrivacyPage />} />
+          <Route path={publicRoutes.help} element={<HelpPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignUpPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />

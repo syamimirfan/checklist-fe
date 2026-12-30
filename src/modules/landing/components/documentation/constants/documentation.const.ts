@@ -36,8 +36,6 @@ export const documentationBadge = "Documentation";
 export const documentationTitle = "Everything you need to run your checklists";
 export const documentationDescription =
   "A short guide to workspaces, checklists, items and the roles that keep them in order. Pick a topic to jump straight to it.";
-export const backToHome = "Back to home";
-export const onThisPage = "On this page";
 
 // Footer call to action
 export const documentationCtaTitle = "Ready to try it?";

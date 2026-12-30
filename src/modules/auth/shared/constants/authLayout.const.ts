@@ -1,4 +1,5 @@
-import type { AuthPanelContent } from "../models/authLayout.model";
+import { publicRoutes } from "../../../../shared/constants/routes";
+import type { AuthPanelContent, LegalLink } from "../models/authLayout.model";
 
 export const defaultPanel: AuthPanelContent = {
   headline: "Your lists are right where you left them.",
@@ -7,5 +8,8 @@ export const defaultPanel: AuthPanelContent = {
   illustration: "progress",
 };
 
-// Placeholders until the real pages exist.
-export const legalLinks = ["Terms", "Privacy", "Help"];
+export const legalLinks: LegalLink[] = [
+  { label: "Terms", to: publicRoutes.terms },
+  { label: "Privacy", to: publicRoutes.privacy },
+  { label: "Help", to: publicRoutes.help },
+];

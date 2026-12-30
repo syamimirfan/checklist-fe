@@ -61,14 +61,14 @@ export function AuthLayout({
             aria-label="Legal"
             className={`mt-12 flex justify-center gap-5 text-sm ${text.muted}`}
           >
-            {legalLinks.map((label) => (
-              <a
-                key={label}
-                href="#"
+            {legalLinks.map(({ label, to }) => (
+              <Link
+                key={to}
+                to={to}
                 className="underline underline-offset-2 hover:text-neutral-700 dark:hover:text-neutral-200"
               >
                 {label}
-              </a>
+              </Link>
             ))}
           </nav>
         </div>
