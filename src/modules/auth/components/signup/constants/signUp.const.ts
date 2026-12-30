@@ -1,4 +1,4 @@
-import type { AuthPanelContent } from "../../shared/models/authLayout.model";
+import type { AuthPanelContent } from "../../../shared/models/authLayout.model";
 
 // Side panel
 export const signUpPanel: AuthPanelContent = {
@@ -16,6 +16,9 @@ export const passwordMinLength = 8;
 export const signUpNameRequiredError = "Name is required.";
 export const signUpEmailInvalidError = "Enter a valid email address.";
 export const signUpPasswordTooShortError = `Password must be at least ${passwordMinLength} characters.`;
+// `missing` says what to add, such as "an uppercase letter and a symbol"
+export const signUpPasswordTooWeakError = (missing: string) =>
+  `Password is too weak. Add ${missing}.`;
 export const signUpTermsRequiredError =
   "Please accept the terms to create an account.";
 
@@ -26,8 +29,6 @@ export const signUpSubmitButton = "Create account";
 
 // Social sign-up button
 export const signUpSocialButtonGoogle = "Sign up with Google";
-export const signUpSocialButtonGoogleNotice =
-  "Google sign-up isn't available yet.";
 export const signUpDividerText = "or sign up with email";
 
 // Form fields

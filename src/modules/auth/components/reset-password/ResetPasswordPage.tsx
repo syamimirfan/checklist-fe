@@ -1,24 +1,33 @@
-import { useState, type SubmitEvent } from "react";
+import { useEffect, useState, type SubmitEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { useAppDispatch, useAppSelector } from "../../../app/hooks";
-import { Alert, Button } from "../../../shared/components/ui";
-import { confirmPasswordReset } from "../shared/authSlice";
-import { AuthLayout } from "../shared/AuthLayout";
-import { PasswordInput } from "../shared/PasswordInput";
+import { useAppDispatch, useAppSelector } from "../../../../app/hooks";
+import { Alert, Button } from "../../../../shared/components/ui";
+import {
+  confirmPasswordReset,
+  resetPasswordResetStatus,
+} from "../../shared/authSlice";
+import { AuthLayout } from "../../shared/AuthLayout";
+import { PasswordInput } from "../../shared/PasswordInput";
 import {
   linkClasses,
   roundedControlClasses,
-} from "../../../shared/styles/theme";
+  text,
+} from "../../../../shared/styles/theme";
 import {
   isLoadingStatus,
   isSucceededStatus,
-} from "../shared/constants/auth.const";
+} from "../../shared/constants/auth.const";
 import {
+  invalidResetLinkCode,
   passwordsNotMatchError,
+  resetPasswordCheckingSubtitle,
+  resetPasswordCheckingText,
+  resetPasswordCheckingTitle,
   resetPasswordErrorAlert,
   resetPasswordErrorRequestNewLink,
   resetPasswordErrorSubtitle,
   resetPasswordErrorTitle,
+  resetPasswordExpiredSubtitle,
   resetPasswordFormSubtitle,
   resetPasswordHintNewPassword,
   resetPasswordSubmitButton,
@@ -28,6 +37,7 @@ import {
   resetPasswordSuccessTitle,
   resetPasswordTitle,
 } from "./constants/resetPassword.const";
+import { useResetLink } from "./hooks/useResetLink";
 
 export function ResetPasswordPage() {
   const dispatch = useAppDispatch();
@@ -41,9 +51,23 @@ export function ResetPasswordPage() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [mismatchError, setMismatchError] = useState<string | null>(null);
+  const [isLinkInvalid, setIsLinkInvalid] = useState(false);
 
   const isLoading = passwordResetStatus === isLoadingStatus;
   const isDone = passwordResetStatus === isSucceededStatus;
+
+  // Whether the link is still good: checked when the page opens, and flips by itself when the link runs out.
+  const link = useResetLink(token);
+  // A password that was just reset stays reported as done, even if the link's time ran out a moment later.
+  const isExpired = isLinkInvalid || (link.status === "expired" && !isDone);
+
+  // This page shares its status with the forgot-password page, so leaving a "succeeded" or an old error behind
+  // would show the wrong screen there.
+  useEffect(() => {
+    return () => {
+      dispatch(resetPasswordResetStatus());
+    };
+  }, [dispatch]);
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -52,14 +76,23 @@ export function ResetPasswordPage() {
       return;
     }
     setMismatchError(null);
-    await dispatch(confirmPasswordReset({ token, newPassword }));
+    const result = await dispatch(confirmPasswordReset({ token, newPassword }));
+    // A link the backend refuses can never work, so offer a new one instead of the form.
+    if (
+      confirmPasswordReset.rejected.match(result) &&
+      result.payload?.code === invalidResetLinkCode
+    ) {
+      setIsLinkInvalid(true);
+    }
   }
 
-  if (!token) {
+  if (!token || isExpired) {
     return (
       <AuthLayout
         title={resetPasswordErrorTitle}
-        subtitle={resetPasswordErrorSubtitle}
+        subtitle={
+          token ? resetPasswordExpiredSubtitle : resetPasswordErrorSubtitle
+        }
       >
         <Alert variant="error">{resetPasswordErrorAlert}</Alert>
         <Link
@@ -68,6 +101,19 @@ export function ResetPasswordPage() {
         >
           {resetPasswordErrorRequestNewLink}
         </Link>
+      </AuthLayout>
+    );
+  }
+
+  if (link.status === "checking" && !isDone) {
+    return (
+      <AuthLayout
+        title={resetPasswordCheckingTitle}
+        subtitle={resetPasswordCheckingSubtitle}
+      >
+        <p className={`text-sm ${text.muted}`} role="status">
+          {resetPasswordCheckingText}
+        </p>
       </AuthLayout>
     );
   }
@@ -93,8 +139,8 @@ export function ResetPasswordPage() {
   return (
     <AuthLayout title={resetPasswordTitle} subtitle={resetPasswordFormSubtitle}>
       <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
-        {(passwordResetError || mismatchError) && (
-          <Alert variant="error">{passwordResetError ?? mismatchError}</Alert>
+        {(mismatchError || passwordResetError) && (
+          <Alert variant="error">{mismatchError ?? passwordResetError}</Alert>
         )}
 
         <PasswordInput

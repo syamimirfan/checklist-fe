@@ -1,19 +1,29 @@
 import { useState, type SubmitEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAppDispatch, useAppSelector } from "../../../app/hooks";
-import { Alert, Button, Checkbox, Input } from "../../../shared/components/ui";
-import { clearAuthError, signUp } from "../shared/authSlice";
-import { AuthDivider } from "../shared/AuthDivider";
-import { AuthLayout } from "../shared/AuthLayout";
-import { PasswordInput } from "../shared/PasswordInput";
-import { SocialButton } from "../shared/SocialButton";
+import { useAppDispatch, useAppSelector } from "../../../../app/hooks";
+import { Alert, Button, Checkbox, Input } from "../../../../shared/components/ui";
+import {
+  clearAuthError,
+  signInWithGoogle,
+  signUp,
+} from "../../shared/authSlice";
+import { AuthDivider } from "../../shared/AuthDivider";
+import { AuthLayout } from "../../shared/AuthLayout";
+import { GoogleSignInButton } from "../../shared/GoogleSignInButton";
+import { PasswordInput } from "../../shared/PasswordInput";
 import { PasswordStrength } from "./PasswordStrength";
+import { requiredPasswordScore } from "./constants/passwordStrength.const";
+import {
+  listWithAnd,
+  missingPasswordCriteria,
+  scorePassword,
+} from "./utils/passwordStrength";
 import {
   linkClasses,
   roundedControlClasses,
   text,
-} from "../../../shared/styles/theme";
-import { isLoadingStatus } from "../shared/constants/auth.const";
+} from "../../../../shared/styles/theme";
+import { isLoadingStatus } from "../../shared/constants/auth.const";
 import type { FieldErrors } from "./models/signUp.model";
 import {
   emailPattern,
@@ -28,13 +38,13 @@ import {
   signUpNameRequiredError,
   signUpPanel,
   signUpPasswordTooShortError,
+  signUpPasswordTooWeakError,
   signUpPlaceholderEmail,
   signUpPlaceholderName,
   signUpPlaceholderPassword,
   signUpPrivacyPolicyLink,
   signUpSignInLink,
   signUpSocialButtonGoogle,
-  signUpSocialButtonGoogleNotice,
   signUpSubmitButton,
   signUpSubtitle,
   signUpTermsAnd,
@@ -55,8 +65,21 @@ function validate(
   if (!emailPattern.test(email)) errors.email = signUpEmailInvalidError;
   if (password.length < passwordMinLength)
     errors.password = signUpPasswordTooShortError;
+  else if (scorePassword(password) < requiredPasswordScore)
+    errors.password = signUpPasswordTooWeakError(
+      listWithAnd(missingPasswordCriteria(password)),
+    );
   if (!hasAcceptedTerms) errors.terms = signUpTermsRequiredError;
   return errors;
+}
+
+/** The backend's `{ field: [messages] }` as the form's one message per field. */
+function toFieldErrors(fields: Record<string, string[]>): FieldErrors {
+  return {
+    name: fields.name?.[0],
+    email: fields.email?.[0],
+    password: fields.password?.[0],
+  };
 }
 
 export function SignUpPage() {
@@ -72,6 +95,11 @@ export function SignUpPage() {
 
   const isLoading = status === isLoadingStatus;
 
+  // An edited field stops showing its old error: it described what was typed before.
+  function clearFieldError(field: keyof FieldErrors) {
+    setFieldErrors((current) => ({ ...current, [field]: undefined }));
+  }
+
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const errors = validate(name, email, password, hasAcceptedTerms);
@@ -80,6 +108,19 @@ export function SignUpPage() {
 
     const result = await dispatch(signUp({ name, email, password }));
     if (signUp.fulfilled.match(result)) {
+      navigate("/dashboard");
+    } else if (signUp.rejected.match(result) && result.payload) {
+      setFieldErrors(toFieldErrors(result.payload.fields));
+    }
+  }
+
+  // Google signs the person in, and creates the account the first time.
+  async function handleGoogleCredential(idToken: string) {
+    setNotice(null);
+    const result = await dispatch(
+      signInWithGoogle({ idToken, rememberMe: false }),
+    );
+    if (signInWithGoogle.fulfilled.match(result)) {
       navigate("/dashboard");
     }
   }
@@ -95,12 +136,12 @@ export function SignUpPage() {
           <Alert variant="info">{notice}</Alert>
         </div>
       )}
-      <SocialButton
-        icon="globe"
-        onClick={() => setNotice(signUpSocialButtonGoogleNotice)}
-      >
-        {signUpSocialButtonGoogle}
-      </SocialButton>
+      <GoogleSignInButton
+        text="signup_with"
+        fallbackLabel={signUpSocialButtonGoogle}
+        onCredential={handleGoogleCredential}
+        onError={setNotice}
+      />
 
       <AuthDivider>{signUpDividerText}</AuthDivider>
 
@@ -116,6 +157,7 @@ export function SignUpPage() {
           error={fieldErrors.name}
           onChange={(event) => {
             setName(event.target.value);
+            clearFieldError("name");
             if (error) dispatch(clearAuthError());
           }}
         />
@@ -129,6 +171,7 @@ export function SignUpPage() {
           error={fieldErrors.email}
           onChange={(event) => {
             setEmail(event.target.value);
+            clearFieldError("email");
             if (error) dispatch(clearAuthError());
           }}
         />
@@ -142,6 +185,7 @@ export function SignUpPage() {
             error={fieldErrors.password}
             onChange={(event) => {
               setPassword(event.target.value);
+              clearFieldError("password");
               if (error) dispatch(clearAuthError());
             }}
           />
@@ -165,7 +209,10 @@ export function SignUpPage() {
           }
           checked={hasAcceptedTerms}
           error={fieldErrors.terms}
-          onChange={(event) => setHasAcceptedTerms(event.target.checked)}
+          onChange={(event) => {
+            setHasAcceptedTerms(event.target.checked);
+            clearFieldError("terms");
+          }}
         />
 
         <Button

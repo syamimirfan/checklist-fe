@@ -1,5 +1,13 @@
-export { LoginPage } from './login';
-export { SignUpPage } from './signup';
-export { ForgotPasswordPage } from './forgot-password';
-export { ResetPasswordPage } from './reset-password';
-export { default as authReducer, logout } from './shared/authSlice';
+export { LoginPage } from './components/login';
+export { SignUpPage } from './components/signup';
+export { ForgotPasswordPage } from './components/forgot-password';
+export { ResetPasswordPage } from './components/reset-password';
+export { VerifyEmailPage } from './components/verify-email';
+export {
+  default as authReducer,
+  loadCurrentUser,
+  logout,
+  logoutUser,
+  refreshSession,
+} from './shared/authSlice';
+export { clearSession, saveSession } from './shared/authStorage';

@@ -1,15 +1,6 @@
-import { surface, toneClasses } from "../../../shared/styles/theme";
+import { surface, toneClasses } from "../../../../shared/styles/theme";
 import { levels } from "./constants/passwordStrength.const";
-
-/** One point each for: 8+ characters, upper and lower case, a number, a symbol. */
-function scorePassword(password: string): number {
-  let score = 0;
-  if (password.length >= 8) score += 1;
-  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score += 1;
-  if (/\d/.test(password)) score += 1;
-  if (/[^A-Za-z0-9]/.test(password)) score += 1;
-  return score;
-}
+import { scorePassword } from "./utils/passwordStrength";
 
 /** Four-segment strength bar under the password field. */
 export function PasswordStrength({ password }: { password: string }) {

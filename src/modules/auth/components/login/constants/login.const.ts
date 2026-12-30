@@ -4,9 +4,6 @@ export const loginSubtitle = "Sign in to your account";
 
 // Social sign-in buttons
 export const socialButtonGoogle = "Google";
-export const socialButtonPasskey = "Passkey";
-export const socialButtonGoogleNotice = "Google sign-in isn't available yet.";
-export const socialButtonPasskeyNotice = "Passkey sign-in isn't available yet.";
 export const authDividerText = "or continue with email";
 export const inputPlaceholderEmail = "Enter your email";
 export const inputPlaceholderPassword = "Enter your password";

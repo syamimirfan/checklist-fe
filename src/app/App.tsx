@@ -4,6 +4,7 @@ import {
   LoginPage,
   ResetPasswordPage,
   SignUpPage,
+  VerifyEmailPage,
 } from "../modules/auth";
 import { ChecklistPage } from "../modules/checklists";
 import { DashboardPage } from "../modules/dashboard";
@@ -31,6 +32,7 @@ export function App() {
           <Route path="/signup" element={<SignUpPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
 
           {/* Logged-in app: AppShell guards auth, loads data and renders the sidebar. */}
           <Route element={<AppShell />}>

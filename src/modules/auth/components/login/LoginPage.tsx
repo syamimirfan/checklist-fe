@@ -1,18 +1,27 @@
 import { useState, type SubmitEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAppDispatch, useAppSelector } from "../../../app/hooks";
-import { Alert, Button, Checkbox, Input } from "../../../shared/components/ui";
-import { clearAuthError, login } from "../shared/authSlice";
-import { AuthDivider } from "../shared/AuthDivider";
-import { AuthLayout } from "../shared/AuthLayout";
-import { PasswordInput } from "../shared/PasswordInput";
-import { SocialButton } from "../shared/SocialButton";
+import { useAppDispatch, useAppSelector } from "../../../../app/hooks";
+import {
+  Alert,
+  Button,
+  Checkbox,
+  Input,
+} from "../../../../shared/components/ui";
+import {
+  clearAuthError,
+  login,
+  signInWithGoogle,
+} from "../../shared/authSlice";
+import { AuthDivider } from "../../shared/AuthDivider";
+import { AuthLayout } from "../../shared/AuthLayout";
+import { GoogleSignInButton } from "../../shared/GoogleSignInButton";
+import { PasswordInput } from "../../shared/PasswordInput";
 import {
   linkClasses,
   roundedControlClasses,
   text,
-} from "../../../shared/styles/theme";
-import { isLoadingStatus } from "../shared/constants/auth.const";
+} from "../../../../shared/styles/theme";
+import { isLoadingStatus } from "../../shared/constants/auth.const";
 import {
   authDividerText,
   checkBoxRememberMe,
@@ -25,9 +34,6 @@ import {
   loginSubtitle,
   loginTitle,
   socialButtonGoogle,
-  socialButtonGoogleNotice,
-  socialButtonPasskey,
-  socialButtonPasskeyNotice,
 } from "./constants/login.const";
 
 export function LoginPage() {
@@ -43,8 +49,20 @@ export function LoginPage() {
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const result = await dispatch(login({ email, password }));
+    const result = await dispatch(
+      login({ email, password, rememberMe: keepSignedIn }),
+    );
     if (login.fulfilled.match(result)) {
+      navigate("/dashboard");
+    }
+  }
+
+  async function handleGoogleCredential(idToken: string) {
+    setNotice(null);
+    const result = await dispatch(
+      signInWithGoogle({ idToken, rememberMe: keepSignedIn }),
+    );
+    if (signInWithGoogle.fulfilled.match(result)) {
       navigate("/dashboard");
     }
   }
@@ -56,20 +74,12 @@ export function LoginPage() {
           <Alert variant="info">{notice}</Alert>
         </div>
       )}
-      <div className="grid grid-cols-2 gap-3">
-        <SocialButton
-          icon="globe"
-          onClick={() => setNotice(socialButtonGoogleNotice)}
-        >
-          {socialButtonGoogle}
-        </SocialButton>
-        <SocialButton
-          icon="key"
-          onClick={() => setNotice(socialButtonPasskeyNotice)}
-        >
-          {socialButtonPasskey}
-        </SocialButton>
-      </div>
+      <GoogleSignInButton
+        text="signin_with"
+        fallbackLabel={socialButtonGoogle}
+        onCredential={handleGoogleCredential}
+        onError={setNotice}
+      />
 
       <AuthDivider>{authDividerText}</AuthDivider>
 

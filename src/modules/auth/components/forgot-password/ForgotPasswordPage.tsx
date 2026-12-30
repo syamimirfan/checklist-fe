@@ -1,17 +1,17 @@
 import { useEffect, useState, type SubmitEvent } from "react";
 import { Link } from "react-router-dom";
-import { useAppDispatch, useAppSelector } from "../../../app/hooks";
-import { Alert, Button, Input } from "../../../shared/components/ui";
+import { useAppDispatch, useAppSelector } from "../../../../app/hooks";
+import { Alert, Button, Input } from "../../../../shared/components/ui";
 import {
   resetPasswordResetStatus,
   sendPasswordResetEmail,
-} from "../shared/authSlice";
-import { AuthLayout } from "../shared/AuthLayout";
+} from "../../shared/authSlice";
+import { AuthLayout } from "../../shared/AuthLayout";
 import {
   linkClasses,
   roundedControlClasses,
   text,
-} from "../../../shared/styles/theme";
+} from "../../../../shared/styles/theme";
 import {
   checkEmailAlert,
   backToLoginLink,
@@ -25,7 +25,7 @@ import {
 import {
   isLoadingStatus,
   isSucceededStatus,
-} from "../shared/constants/auth.const";
+} from "../../shared/constants/auth.const";
 
 export function ForgotPasswordPage() {
   const dispatch = useAppDispatch();

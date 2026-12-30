@@ -9,3 +9,10 @@ export const apiBaseUrl = (import.meta.env.CHECKLIST_BASE_URL ?? "").replace(
   /\/+$/,
   "",
 );
+
+/**
+ * The Google OAuth client ID that "Sign in with Google" uses (`CHECKLIST_GOOGLE_CLIENT_ID`). It must
+ * be the same one the backend has as `GOOGLE_CLIENT_ID`, because the backend only accepts tokens issued
+ * for that client. It is a public identifier, not a secret. Empty means Google sign-in isn't set up.
+ */
+export const googleClientId = import.meta.env.CHECKLIST_GOOGLE_CLIENT_ID ?? "";

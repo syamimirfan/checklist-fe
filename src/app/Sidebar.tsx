@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { NewWorkspaceDialog, selectWorkspaces } from "../modules/checklists";
-import { logout } from "../modules/auth";
+import { logoutUser } from "../modules/auth";
 import { Avatar, Icon, Logo, ThemeToggle } from "../shared/components/ui";
 import { routes } from "../shared/constants/routes";
 import {
@@ -103,7 +103,7 @@ export function Sidebar({ user, onNavigate }: SidebarProps) {
         <ThemeToggle />
         <button
           type="button"
-          onClick={() => dispatch(logout())}
+          onClick={() => dispatch(logoutUser())}
           aria-label={logOutLabel}
           title={logOutLabel}
           className={`inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg ${text.body} ${surface.hoverSubtle} ${focusVisibleRingClasses}`}

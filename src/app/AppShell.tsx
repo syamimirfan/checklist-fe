@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
+import { loadCurrentUser } from "../modules/auth";
 import {
   dismissMutationError,
   loadWorkspaceData,
@@ -37,6 +38,13 @@ export function AppShell() {
   const loadError = useAppSelector(selectChecklistsError);
   const mutationError = useAppSelector(selectMutationError);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const isSignedIn = user !== null;
+
+  // Ask the backend who is signed in, which confirms a session restored from storage is still alive.
+  // If it isn't, the HTTP client signs the user out and the guard below sends them to /login.
+  useEffect(() => {
+    if (isSignedIn) dispatch(loadCurrentUser());
+  }, [isSignedIn, dispatch]);
 
   useEffect(() => {
     if (user && status === "idle") dispatch(loadWorkspaceData(user));
